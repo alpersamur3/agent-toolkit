@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.env
+build/
+dist/
+*.egg-info/
+logs/
+.chrome-profile/
+.pytest_cache/
+shot.png
+example_page.png
+config/local.yaml
+_*.py

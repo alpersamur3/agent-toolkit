@@ -1,0 +1,22 @@
+{
+  "//": "Copy the agent-toolkit block into your Claude Desktop config and restart Desktop.",
+  "//config_path_windows": "%APPDATA%\\Claude\\claude_desktop_config.json",
+  "//pick_one": "Use ONE of the command forms below.",
+
+  "mcpServers": {
+    "agent-toolkit": {
+      "//A_installed_via_pip": "agent-toolkit on PATH (after: pip install agent-toolkit)",
+      "command": "agent-toolkit",
+      "args": ["--level", "standard"],
+
+      "//B_standalone_exe": "no Python — point at the downloaded exe instead:",
+      "//command": "C:/Tools/agent-toolkit/agent-toolkit.exe",
+      "//args": ["--level", "elevated"],
+
+      "//C_config_file": "or load a YAML instead of --level:",
+      "//env": { "AGENT_TOOLKIT_CONFIG": "C:/path/config/local.yaml" }
+    }
+  },
+
+  "//levels": "readonly | standard | elevated | full | bypass  (see docs/safety.md)"
+}

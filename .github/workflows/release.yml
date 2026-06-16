@@ -1,0 +1,54 @@
+name: release
+
+# Build downloadable artifacts so users don't have to build from source.
+# Triggers on a version tag, e.g.:  git tag v0.1.0 && git push --tags
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  wheel:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build wheel + sdist
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+      - name: Upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+
+  standalone-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project + PyInstaller
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          python -m pip install -e .
+      - name: Build standalone exe (no Python needed by end users)
+        run: pyinstaller agent-toolkit.spec --noconfirm
+      - name: Package exe + presets + docs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/agent-toolkit | Out-Null
+          Copy-Item dist/agent-toolkit.exe        dist/agent-toolkit/
+          Copy-Item README.md, LICENSE, docs/safety.md dist/agent-toolkit/
+          Copy-Item -Recurse mcp-config-examples   dist/agent-toolkit/
+          Compress-Archive -Path dist/agent-toolkit/* -DestinationPath dist/agent-toolkit-windows.zip -Force
+      - name: Upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/agent-toolkit-windows.zip

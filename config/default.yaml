@@ -1,0 +1,77 @@
+# Default config for agent-toolkit (committed). SAFE defaults for public use.
+#
+# For your own machine, DO NOT raise the level here. Instead copy this file to
+# config/local.yaml (gitignored) and point the AGENT_TOOLKIT_CONFIG env var at it.
+# See docs/safety.md.
+
+# Permission level: readonly | standard | elevated | full | bypass
+#   readonly  - inspect only (screenshots, OCR, list/read)
+#   standard  - + keyboard, mouse, browser, safe shell, FS write in sandbox  (DEFAULT)
+#   elevated  - + admin elevation, kill processes, registry write, FS delete, env_set
+#   full      - + shutdown / restart
+#   bypass    - everything, AND skips shell blacklist, FS sandbox and rate limit.
+#               Only `denied_tools` and the kill-switch still apply. DANGEROUS.
+permission_level: standard
+
+# Audit log (JSONL of every tool call)
+audit:
+  enabled: true
+  path: "./logs/audit.jsonl"
+  log_results: true
+
+# Global kill-switch hotkey: halts all tool calls until reset
+killswitch:
+  enabled: true
+  hotkey: "ctrl+alt+shift+k"
+
+# Rate limiting (token bucket, per second)
+rate_limit:
+  input_events: 50
+  shell_commands: 10
+
+# Tools listed here are hard-blocked regardless of permission_level.
+# Use for tools you never want an agent to call, e.g.:
+#   - system.shutdown
+#   - system.restart
+#   - filesystem.delete
+denied_tools: []
+
+# Shell: regex blacklist blocks destructive commands; allow_admin gates run_as_admin
+shell:
+  blacklist_patterns:
+    - "format\\s+[a-z]:"
+    - "del\\s+/[fsq]"
+    - "rmdir\\s+/s"
+    - "rm\\s+-rf\\s+/"
+    - "shutdown\\s+/[rs]"
+    - "reg\\s+delete"
+    - "diskpart"
+    - "cipher\\s+/w"
+  allow_admin: false        # set true to permit shell.run_as_admin (still triggers UAC)
+  timeout_seconds: 60
+
+# Filesystem sandboxing
+filesystem:
+  allowed_paths: []         # non-empty = whitelist; e.g. ["C:/Users/you/Projects"]
+  denied_paths:             # always wins over allowed_paths
+    - "C:/Windows/System32"
+    - "C:/Windows/SysWOW64"
+  use_recycle_bin: true     # filesystem.delete sends to Recycle Bin (needs send2trash)
+
+# Browser (Chrome/Edge via CDP, Firefox/WebKit native)
+browser:
+  chrome_path: ""           # auto-detect if empty
+  remote_debug_port: 9222
+  user_data_dir: "./.chrome-profile"
+  headless: false
+
+# Vision / OCR
+vision:
+  tesseract_path: ""        # e.g. "C:/Program Files/Tesseract-OCR/tesseract.exe"
+  default_lang: "eng"
+
+# HTTP server
+server:
+  http_host: "127.0.0.1"
+  http_port: 8765
+  api_token: ""             # set non-empty to require Authorization: Bearer <token>
